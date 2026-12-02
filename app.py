@@ -1,24 +1,48 @@
-import eventlet
-eventlet.monkey_patch() # این خط باید حتماً بالاترین خط کد باشد
-
-import os
-from flask import Flask, render_template_string
-from flask_socketio import SocketIO, send
+```python
+from flask import Flask, render_template
+from flask_socketio import SocketIO, emit
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'railway_secret_key'
+app.config["SECRET_KEY"] = "test-secret"
 
-# فعال‌سازی WebSocket واقعی با استفاده از eventlet
-socketio = SocketIO(app, async_mode='eventlet', cors_allowed_origins="*")
+socketio = SocketIO(
+    app,
+    cors_allowed_origins="*"
+)
 
-@app.route('/')
+
+@app.route("/")
 def index():
-    return render_template('index.html')
+    return render_template("index.html")
 
-@socketio.on('message')
-def handle_message(msg):
-    send("کاربر: " + msg, broadcast=True)
 
-if __name__ == '__main__':
-    port = int(os.environ.get("PORT", 5000))
-    socketio.run(app, host='0.0.0.0', port=port, allow_unsafe_werkzeug=True)  # اضافه کردن allow_unsafe_werkzeug برای جلوگیری از هشدار در Railway
+@socketio.on("connect")
+def handle_connect():
+    print("Client connected")
+
+    emit("server_message", {
+        "message": "Socket.IO connected successfully!"
+    })
+
+
+@socketio.on("disconnect")
+def handle_disconnect():
+    print("Client disconnected")
+
+
+@socketio.on("message")
+def handle_message(data):
+    print("Client:", data)
+
+    emit("server_message", {
+        "message": f"Server received: {data}"
+    })
+
+
+if __name__ == "__main__":
+    socketio.run(
+        app,
+        host="0.0.0.0",
+        port=5000
+    )
+```
