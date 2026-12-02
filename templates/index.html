@@ -1,0 +1,57 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Socket.IO Test</title>
+
+    <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+</head>
+
+<body>
+
+    <h1>Flask-SocketIO Test</h1>
+
+    <p id="status">Connecting...</p>
+
+    <input id="message" placeholder="Message">
+    <button onclick="sendMessage()">Send</button>
+
+    <pre id="log"></pre>
+
+    <script>
+        const socket = io();
+
+        const status = document.getElementById("status");
+        const log = document.getElementById("log");
+
+        socket.on("connect", () => {
+            status.textContent = "🟢 Connected";
+            addLog("Connected to server");
+        });
+
+        socket.on("disconnect", () => {
+            status.textContent = "🔴 Disconnected";
+            addLog("Disconnected");
+        });
+
+        socket.on("server_message", (data) => {
+            addLog("Server: " + data.message);
+        });
+
+        function sendMessage() {
+            const input = document.getElementById("message");
+
+            socket.send(input.value);
+
+            input.value = "";
+        }
+
+        function addLog(message) {
+            log.textContent += message + "\n";
+        }
+    </script>
+
+</body>
+</html>
+```
